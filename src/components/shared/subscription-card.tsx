@@ -12,6 +12,7 @@ interface SubscriptionCardProps {
   features: string[];
   isCurrent?: boolean;
   popular?: boolean;
+  onChoosePlan: () => void;
 }
 
 export function SubscriptionCard({
@@ -22,6 +23,7 @@ export function SubscriptionCard({
   features,
   isCurrent = false,
   popular = false,
+  onChoosePlan,
 }: SubscriptionCardProps) {
   return (
     <Card className={cn("flex flex-col", popular && "border-primary")}>
@@ -45,7 +47,7 @@ export function SubscriptionCard({
         </ul>
       </CardContent>
       <CardFooter>
-        <Button className="w-full" disabled={isCurrent}>
+        <Button className="w-full" disabled={isCurrent} onClick={onChoosePlan}>
           {isCurrent ? "Current Plan" : "Choose Plan"}
         </Button>
       </CardFooter>

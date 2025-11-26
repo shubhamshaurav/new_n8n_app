@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Terminal } from 'lucide-react';
+import { Loader2, Terminal, Save } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
@@ -69,6 +69,7 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
     if (module.type === 'display') {
       fetchData();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [module.type]);
 
 
@@ -84,6 +85,15 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
     e.preventDefault();
     await fetchData(formData);
   };
+  
+  const handleSaveResult = () => {
+    // In a real application, this would save the 'response' object to a database.
+    console.log("Saving result:", response);
+    toast({
+        title: "Result Saved",
+        description: "The output has been saved to your records.",
+    })
+  }
 
   const renderForm = () => {
     const schema = JSON.parse(module.inputSchema);
@@ -151,7 +161,13 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
 
     return (
       <div className="space-y-4 rounded-lg border bg-secondary/50 p-4">
-        <h3 className="font-semibold text-lg">Result</h3>
+        <div className="flex justify-between items-center">
+            <h3 className="font-semibold text-lg">Result</h3>
+            <Button variant="ghost" size="sm" onClick={handleSaveResult}>
+                <Save className="mr-2 h-4 w-4" />
+                Save Result
+            </Button>
+        </div>
         {Object.entries(response).map(([key, value]) => {
           const fieldSchema = schema[key];
           if (!fieldSchema) return <div key={key}><span className="font-semibold">{key}:</span> {String(value)}</div>;

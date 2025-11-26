@@ -33,20 +33,21 @@ export default function Dashboard() {
     async function checkAllModuleAccess() {
       if (!user) return;
       setLoading(true);
-      const accessChecks = mockModules.map(module =>
-        interpretModuleAccessRights({
+      const modulesWithAccess: ModuleWithAccess[] = [];
+      for (const module of mockModules) {
+        const result = await interpretModuleAccessRights({
           userRole: user.role,
           subscriptionStatus: user.subscriptionStatus,
           moduleInputSchema: module.inputSchema,
           moduleOutputSchema: module.outputSchema,
-        }).then(result => ({
+        });
+        modulesWithAccess.push({
           ...module,
           accessGranted: result.accessGranted,
           reason: result.reason,
-        }))
-      );
+        });
+      }
 
-      const modulesWithAccess = await Promise.all(accessChecks);
       setModules(modulesWithAccess.sort((a, b) => a.order - b.order));
       setLoading(false);
     }

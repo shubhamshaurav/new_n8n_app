@@ -19,7 +19,12 @@ export default function UserManagementPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <DataTable columns={columns} data={mockUsers} />
+        <DataTable 
+          columns={columns} 
+          data={mockUsers} 
+          filterColumn="email"
+          filterPlaceholder="Filter users by email..."
+        />
       </CardContent>
     </Card>
   )

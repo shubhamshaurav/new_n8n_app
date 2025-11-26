@@ -35,6 +35,9 @@ const columns: ColumnDef<Subscription>[] = [
                 </div>
               </div>
             )
+        },
+        filterFn: (row, id, value) => {
+            return (row.original.user.email as string).includes(value) || (row.original.user.fullName as string).includes(value);
         }
     },
     {
@@ -94,7 +97,12 @@ export default function SubscriptionManagementPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <DataTable columns={columns} data={mockSubscriptions} />
+        <DataTable 
+            columns={columns} 
+            data={mockSubscriptions} 
+            filterColumn="user"
+            filterPlaceholder="Filter by user email or name..."
+        />
       </CardContent>
     </Card>
   )

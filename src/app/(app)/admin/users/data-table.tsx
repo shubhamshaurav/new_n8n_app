@@ -27,11 +27,15 @@ import { Input } from '@/components/ui/input'
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  filterColumn?: string
+  filterPlaceholder?: string
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  filterColumn,
+  filterPlaceholder,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -56,16 +60,18 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-        <div className="flex items-center py-4">
-            <Input
-            placeholder="Filter users by email..."
-            value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-                table.getColumn("email")?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-            />
-        </div>
+        {filterColumn && (
+            <div className="flex items-center py-4">
+                <Input
+                placeholder={filterPlaceholder || "Filter..."}
+                value={(table.getColumn(filterColumn)?.getFilterValue() as string) ?? ""}
+                onChange={(event) =>
+                    table.getColumn(filterColumn)?.setFilterValue(event.target.value)
+                }
+                className="max-w-sm"
+                />
+            </div>
+        )}
       <div className="rounded-md border">
         <Table>
           <TableHeader>

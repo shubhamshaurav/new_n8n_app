@@ -143,6 +143,11 @@ export default function AdminSettingsPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cashfree">Cashfree</SelectItem>
+                    <SelectItem value="stripe">Stripe</SelectItem>
+                    <SelectItem value="razorpay">Razorpay</SelectItem>
+                    <SelectItem value="paypal">PayPal</SelectItem>
+                    <SelectItem value="braintree">Braintree</SelectItem>
+                    <SelectItem value="adyen">Adyen</SelectItem>
                     <SelectItem value="none">None</SelectItem>
                   </SelectContent>
                 </Select>
@@ -158,6 +163,79 @@ export default function AdminSettingsPage() {
                   <div className="space-y-2">
                     <Label htmlFor="cashfree-secret">Cashfree API Secret</Label>
                     <Input id="cashfree-secret" type="password" defaultValue="********" />
+                  </div>
+                </div>
+              )}
+              {paymentGateway === 'stripe' && (
+                <div className="p-4 border rounded-lg space-y-4">
+                  <h3 className="font-medium">Stripe Settings</h3>
+                  <div className="space-y-2">
+                    <Label htmlFor="stripe-key">Stripe Publishable Key</Label>
+                    <Input id="stripe-key" type="password" defaultValue="pk_test_..."/>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="stripe-secret">Stripe Secret Key</Label>
+                    <Input id="stripe-secret" type="password" defaultValue="sk_test_..." />
+                  </div>
+                </div>
+              )}
+              {paymentGateway === 'razorpay' && (
+                <div className="p-4 border rounded-lg space-y-4">
+                  <h3 className="font-medium">Razorpay Settings</h3>
+                  <div className="space-y-2">
+                    <Label htmlFor="razorpay-key">Key ID</Label>
+                    <Input id="razorpay-key" type="password" defaultValue="rzp_test_..."/>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="razorpay-secret">Key Secret</Label>
+                    <Input id="razorpay-secret" type="password" defaultValue="********" />
+                  </div>
+                </div>
+              )}
+              {paymentGateway === 'paypal' && (
+                <div className="p-4 border rounded-lg space-y-4">
+                  <h3 className="font-medium">PayPal Settings</h3>
+                  <div className="space-y-2">
+                    <Label htmlFor="paypal-client-id">Client ID</Label>
+                    <Input id="paypal-client-id" type="password" defaultValue="********" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="paypal-secret">Secret</Label>
+                    <Input id="paypal-secret" type="password" defaultValue="********" />
+                  </div>
+                </div>
+              )}
+               {paymentGateway === 'braintree' && (
+                <div className="p-4 border rounded-lg space-y-4">
+                  <h3 className="font-medium">Braintree Settings</h3>
+                  <div className="space-y-2">
+                    <Label htmlFor="braintree-merchant-id">Merchant ID</Label>
+                    <Input id="braintree-merchant-id" type="text" placeholder="Your Braintree Merchant ID" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="braintree-public-key">Public Key</Label>
+                    <Input id="braintree-public-key" type="password" defaultValue="********" />
+                  </div>
+                   <div className="space-y-2">
+                    <Label htmlFor="braintree-private-key">Private Key</Label>
+                    <Input id="braintree-private-key" type="password" defaultValue="********" />
+                  </div>
+                </div>
+              )}
+               {paymentGateway === 'adyen' && (
+                <div className="p-4 border rounded-lg space-y-4">
+                  <h3 className="font-medium">Adyen Settings</h3>
+                  <div className="space-y-2">
+                    <Label htmlFor="adyen-api-key">API Key</Label>
+                    <Input id="adyen-api-key" type="password" defaultValue="********" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="adyen-client-key">Client Key</Label>
+                    <Input id="adyen-client-key" type="password" defaultValue="test_..." />
+                  </div>
+                   <div className="space-y-2">
+                    <Label htmlFor="adyen-merchant-account">Merchant Account</Label>
+                    <Input id="adyen-merchant-account" type="text" placeholder="YourMerchantAccount" />
                   </div>
                 </div>
               )}

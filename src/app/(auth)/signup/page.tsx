@@ -15,7 +15,7 @@ export default function SignupPage() {
           </Link>
           <h1 className="text-3xl font-bold tracking-tight">Create an Account</h1>
           <p className="mt-2 text-muted-foreground">
-            Enter your email below to create your account.
+            Enter your details below to create your account.
           </p>
         </div>
 

@@ -16,11 +16,23 @@ interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   mode: 'login' | 'signup';
 }
 
-const formSchema = z.object({
+const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
+  password: z.string().min(1, { message: 'Password is required.'}),
 });
 
-type UserFormValue = z.infer<typeof formSchema>;
+const signupSchema = z.object({
+    email: z.string().email({ message: 'Please enter a valid email.' }),
+    password: z.string().min(8, { message: 'Password must be at least 8 characters.'}),
+    confirmPassword: z.string()
+}).refine(data => data.password === data.confirmPassword, {
+    message: "Passwords don't match.",
+    path: ["confirmPassword"],
+});
+
+type LoginFormValue = z.infer<typeof loginSchema>;
+type SignupFormValue = z.infer<typeof signupSchema>;
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -34,16 +46,16 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
   const [isGoogleLoading, setIsGoogleLoading] = React.useState<boolean>(false);
   const { login } = useAuth();
   const { toast } = useToast();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<UserFormValue>({
-    resolver: zodResolver(formSchema),
+  
+  const form = useForm<LoginFormValue | SignupFormValue>({
+    resolver: zodResolver(mode === 'login' ? loginSchema : signupSchema),
   });
 
-  const onSubmit = (data: UserFormValue) => {
+  const { errors } = form.formState;
+
+  const onSubmit = (data: LoginFormValue | SignupFormValue) => {
     setIsLoading(true);
+    console.log(data);
     setTimeout(() => {
       // Simulate API call
       if (mode === 'login') {
@@ -98,7 +110,7 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
 
   return (
     <div className={cn('grid gap-6', className)} {...props}>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
         <div className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
@@ -110,7 +122,7 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
               autoComplete="email"
               autoCorrect="off"
               disabled={isLoading || isGoogleLoading}
-              {...register('email')}
+              {...form.register('email')}
             />
             {errors?.email && (
               <p className="px-1 text-xs text-destructive">
@@ -118,11 +130,45 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
               </p>
             )}
           </div>
+          <div className="grid gap-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              placeholder="••••••••"
+              type="password"
+              disabled={isLoading || isGoogleLoading}
+              {...form.register('password')}
+            />
+            {errors?.password && (
+              <p className="px-1 text-xs text-destructive">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          {mode === 'signup' && (
+             <div className="grid gap-2">
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <Input
+                id="confirmPassword"
+                placeholder="••••••••"
+                type="password"
+                disabled={isLoading || isGoogleLoading}
+                {...form.register('confirmPassword')}
+                />
+                {(errors as any)?.confirmPassword && (
+                <p className="px-1 text-xs text-destructive">
+                    {(errors as any).confirmPassword.message}
+                </p>
+                )}
+            </div>
+          )}
+
           <Button disabled={isLoading || isGoogleLoading}>
             {isLoading && (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             )}
-            {mode === 'login' ? 'Sign In with Email' : 'Sign Up with Email'}
+            {mode === 'login' ? 'Sign In' : 'Create Account'}
           </Button>
         </div>
       </form>

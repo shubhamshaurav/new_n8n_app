@@ -15,7 +15,7 @@ export default function LoginPage() {
           </Link>
           <h1 className="text-3xl font-bold tracking-tight">Welcome Back</h1>
           <p className="mt-2 text-muted-foreground">
-            Enter your credentials to access your account.
+            Enter your email and password to access your account.
           </p>
         </div>
 

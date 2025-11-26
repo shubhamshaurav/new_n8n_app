@@ -126,10 +126,6 @@ export function Header() {
                   {mod.name}
               </Link>
             ))}
-            <Link href="/dashboard/saved-results" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
-                {getIcon('Bookmark')}
-                Saved Results
-            </Link>
             {user?.role === 'admin' && (
                  <Link href="/admin/dashboard" className="flex items-center gap-4 px-2.5 font-semibold text-foreground">
                     {getIcon('Shield')}

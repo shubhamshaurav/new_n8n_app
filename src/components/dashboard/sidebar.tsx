@@ -56,7 +56,7 @@ export function Sidebar() {
                 href="/dashboard"
                 className={cn(
                   'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
-                  isActive('/dashboard') && !pathname.includes('/dashboard/module')  && !pathname.includes('/dashboard/saved-results')
+                  isActive('/dashboard') && !pathname.includes('/dashboard/module')
                     ? 'bg-accent text-accent-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
@@ -88,23 +88,7 @@ export function Sidebar() {
           ))}
         </nav>
         <nav className="mt-auto flex flex-col items-center gap-4 px-2 py-4">
-            <Tooltip>
-                <TooltipTrigger asChild>
-                <Link
-                    href="/dashboard/saved-results"
-                    className={cn(
-                        'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
-                        isActive('/dashboard/saved-results')
-                        ? 'bg-accent text-accent-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                >
-                    {getIcon('Bookmark')}
-                    <span className="sr-only">Saved Results</span>
-                </Link>
-                </TooltipTrigger>
-                <TooltipContent side="right">Saved Results</TooltipContent>
-            </Tooltip>
+            {/* This space is reserved for items at the bottom of the sidebar */}
         </nav>
         {isAdmin && (
           <>

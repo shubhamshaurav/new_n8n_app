@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dialog';
 import { PlanBuilderForm } from '@/components/admin/plans/plan-builder-form';
 import { PlanList } from '@/components/admin/plans/plan-list';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
@@ -42,6 +43,8 @@ export default function AdminSettingsPage() {
   const [emailToAdd, setEmailToAdd] = useState('');
   const [plans, setPlans] = useState<Plan[]>(mockPlans);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [paymentGateway, setPaymentGateway] = useState('cashfree');
+
 
   const handleAddAdmin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,20 +129,39 @@ export default function AdminSettingsPage() {
         <TabsContent value="integrations">
           <Card>
             <CardHeader>
-              <CardTitle>API & Webhook Settings</CardTitle>
+              <CardTitle>Service Integrations</CardTitle>
               <CardDescription>
-                Configure keys for third-party services.
+                Configure keys for third-party services like payment gateways and webhooks.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="cashfree-key">Cashfree API Key</Label>
-                <Input id="cashfree-key" type="password" defaultValue="********" />
+            <CardContent className="space-y-6">
+               <div className="space-y-2">
+                <Label>Payment Gateway</Label>
+                <Select value={paymentGateway} onValueChange={setPaymentGateway}>
+                  <SelectTrigger className="w-full md:w-1/3">
+                    <SelectValue placeholder="Select a payment gateway" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="cashfree">Cashfree</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="cashfree-secret">Cashfree API Secret</Label>
-                <Input id="cashfree-secret" type="password" defaultValue="********" />
-              </div>
+
+              {paymentGateway === 'cashfree' && (
+                <div className="p-4 border rounded-lg space-y-4">
+                  <h3 className="font-medium">Cashfree Settings</h3>
+                  <div className="space-y-2">
+                    <Label htmlFor="cashfree-key">Cashfree API Key</Label>
+                    <Input id="cashfree-key" type="password" defaultValue="********" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cashfree-secret">Cashfree API Secret</Label>
+                    <Input id="cashfree-secret" type="password" defaultValue="********" />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <Label htmlFor="n8n-url">n8n Base Webhook URL</Label>
                 <Input id="n8n-url" placeholder="https://n8n.yourdomain.com" />

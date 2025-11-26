@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -40,11 +41,10 @@ export function Header() {
   
   const generateBreadcrumbs = () => {
     const segments = pathname.split('/').filter(Boolean);
-    let currentPath = '';
     
     // Find module name if on a module page
     let moduleName = '';
-    if (segments[0] === 'dashboard' && segments[1] === 'module' && segments[2]) {
+    if (segments.length > 0 && segments[0] === 'dashboard' && segments[1] === 'module' && segments[2]) {
         const module = mockModules.find(m => m.id === segments[2]);
         if (module) moduleName = module.name;
     }
@@ -52,19 +52,31 @@ export function Header() {
     return (
       <Breadcrumb className="hidden md:flex">
         <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/dashboard">Dashboard</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
+          {segments.length > 0 && (
+             <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href="/dashboard">Dashboard</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+          )}
+         
           {segments.map((segment, index) => {
-            currentPath += `/${segment}`;
+            if (segment === 'dashboard' && index === 0 && segments.length > 1) return null;
+            let currentPath = `/${segments.slice(0, index + 1).join('/')}`;
             const isLast = index === segments.length - 1;
             let name = segment.charAt(0).toUpperCase() + segment.slice(1);
-            if (segment === 'module' && moduleName) name = moduleName;
+            
+            if (segment === 'module' && moduleName) {
+              return null; // Don't show the 'module' segment itself
+            }
+            if (segments[index-1] === 'module' && moduleName) {
+              name = moduleName; // Replace ID with module name
+            }
+            // Don't create a link for the ID part of the URL
+            if (segments[index-1] === 'module' && !isLast) {
+              return null;
+            }
 
-            // Don't show 'module' segment itself or ID
-            if (segment === 'module' || (segments[index-1] === 'module' && segment)) return null;
 
             return (
               <React.Fragment key={currentPath}>

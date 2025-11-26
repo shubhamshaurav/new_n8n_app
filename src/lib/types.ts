@@ -11,6 +11,7 @@ export type User = {
   role: 'admin' | 'user';
   subscriptionStatus: 'active' | 'trialing' | 'expired' | 'cancelled' | 'payment_failed';
   subscriptionPlan: 'monthly' | 'yearly' | 'trial' | null;
+  subscriptionEndDate: string | null;
   createdAt: string;
   lastLogin: string;
   avatar: string;

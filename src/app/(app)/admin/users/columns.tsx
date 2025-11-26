@@ -85,6 +85,14 @@ export const columns: ColumnDef<User>[] = [
         return <Badge variant={variant} className="capitalize">{status.replace('_', ' ')}</Badge>
     }
   },
+    {
+    accessorKey: 'subscriptionEndDate',
+    header: 'Subscription End',
+    cell: ({ row }) => {
+        const date = row.getValue('subscriptionEndDate');
+        return date ? <span>{new Date(date as string).toLocaleDateString()}</span> : <span>N/A</span>;
+    }
+  },
   {
     accessorKey: 'status',
     header: 'Status',

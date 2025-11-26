@@ -13,6 +13,7 @@ import { Loader2, Terminal } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { useAuth } from '@/hooks/use-auth';
 
 interface ModuleRendererProps {
   module: Module;
@@ -20,6 +21,7 @@ interface ModuleRendererProps {
 
 export function ModuleRenderer({ module }: ModuleRendererProps) {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [response, setResponse] = useState<Record<string, any> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -42,9 +44,15 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
       description: `Sending data to ${module.name}.`,
     });
 
+    // Add user email to the payload
+    const payload = {
+        ...formData,
+        user_email: user?.email,
+    };
+
     // Simulate API call to n8n webhook
     setTimeout(() => {
-      console.log('Submitting to n8n:', { url: module.n8nWebhookUrl, data: formData });
+      console.log('Submitting to n8n:', { url: module.n8nWebhookUrl, data: payload });
       
       // Mock response based on module
       let mockResponse: Record<string, any> = { status: 'Success', message: 'Action completed.'};

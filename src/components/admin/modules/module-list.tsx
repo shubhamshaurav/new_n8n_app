@@ -99,6 +99,7 @@ export function ModuleList({ modules: initialModules }: ModuleListProps) {
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild><Link href={`/admin/modules/edit/${module.id}`}>Edit</Link></DropdownMenuItem>
                             <DropdownMenuItem asChild><Link href={`/dashboard/module/${module.id}`} target="_blank">Preview</Link></DropdownMenuItem>
+                            <DropdownMenuItem asChild><Link href={`/admin/modules/install/${module.id}`}>Install</Link></DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <AlertDialogTrigger asChild>
                                 <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">Delete</DropdownMenuItem>

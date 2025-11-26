@@ -36,6 +36,9 @@ export function Sidebar() {
   };
 
   const isActive = (href: string) => {
+    if (href === '/admin/modules') {
+      return pathname.startsWith('/admin/modules');
+    }
     return pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
   };
 

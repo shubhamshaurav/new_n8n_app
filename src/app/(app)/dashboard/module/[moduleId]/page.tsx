@@ -18,8 +18,7 @@ type AccessState = {
   error?: string | null;
 };
 
-export default function ModulePage({ params }: { params: { moduleId: string } }) {
-  const { moduleId } = params;
+export default function ModulePage({ params: { moduleId } }: { params: { moduleId: string } }) {
   const { user } = useAuth();
   const module = mockModules.find((m) => m.id === moduleId);
   const [accessState, setAccessState] = useState<AccessState>({

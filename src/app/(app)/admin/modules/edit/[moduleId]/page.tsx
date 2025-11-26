@@ -9,8 +9,8 @@ import { ModuleBuilderForm } from '@/components/admin/modules/module-builder-for
 import { mockModules } from '@/lib/mock-data';
 import { notFound } from 'next/navigation';
   
-export default function EditModulePage({ params }: { params: { moduleId: string }}) {
-    const module = mockModules.find(m => m.id === params.moduleId);
+export default function EditModulePage({ params: { moduleId } }: { params: { moduleId: string }}) {
+    const module = mockModules.find(m => m.id === moduleId);
 
     if (!module) {
         notFound();

@@ -13,8 +13,6 @@ export const mockUsers: User[] = [
     subscriptionStatus: 'active',
     subscriptionPlan: 'monthly',
     subscriptionEndDate: '2023-11-26T10:30:00Z',
-    createdAt: '2023-01-15T10:30:00Z',
-    lastLogin: '2023-10-25T14:00:00Z',
     avatar: 'https://picsum.photos/seed/avatar1/100/100',
     status: 'active',
   },
@@ -30,8 +28,6 @@ export const mockUsers: User[] = [
     subscriptionStatus: 'trialing',
     subscriptionPlan: 'trial',
     subscriptionEndDate: '2023-11-02T11:00:00Z',
-    createdAt: '2023-02-20T11:00:00Z',
-    lastLogin: '2023-10-24T18:30:00Z',
     avatar: 'https://picsum.photos/seed/avatar2/100/100',
     status: 'active',
   },
@@ -47,8 +43,6 @@ export const mockUsers: User[] = [
     subscriptionStatus: 'expired',
     subscriptionPlan: 'yearly',
     subscriptionEndDate: '2023-10-15T09:00:00Z',
-    createdAt: '2022-11-05T09:00:00Z',
-    lastLogin: '2023-09-10T12:00:00Z',
     avatar: 'https://picsum.photos/seed/avatar3/100/100',
     status: 'active',
   },
@@ -64,8 +58,6 @@ export const mockUsers: User[] = [
     subscriptionStatus: 'active',
     subscriptionPlan: null,
     subscriptionEndDate: null,
-    createdAt: '2022-01-01T00:00:00Z',
-    lastLogin: '2023-10-26T10:00:00Z',
     avatar: 'https://picsum.photos/seed/admin/100/100',
     status: 'active',
   },
@@ -81,8 +73,6 @@ export const mockUsers: User[] = [
     subscriptionStatus: 'cancelled',
     subscriptionPlan: 'monthly',
     subscriptionEndDate: '2023-08-01T14:20:00Z',
-    createdAt: '2023-03-10T14:20:00Z',
-    lastLogin: '2023-08-15T11:45:00Z',
     avatar: 'https://picsum.photos/seed/avatar4/100/100',
     status: 'suspended',
   },
@@ -98,8 +88,6 @@ export const mockUsers: User[] = [
     subscriptionStatus: 'trialing',
     subscriptionPlan: 'trial',
     subscriptionEndDate: '2023-11-02T12:00:00Z',
-    createdAt: '2023-10-26T12:00:00Z',
-    lastLogin: '2023-10-26T12:00:00Z',
     avatar: 'https://picsum.photos/seed/avatar5/100/100',
     status: 'active',
   },
@@ -147,8 +135,8 @@ export const mockModules: Module[] = [
     code: '',
     n8nWebhookUrl: 'https://n8n.example.com/webhook/api-trigger',
     inputSchema: JSON.stringify({
-      action: { type: 'text', label: 'Action Name', required: true },
-      payload: { type: 'textarea', label: 'JSON Payload' },
+      action: { type: 'text', label: 'Action Name', required: true, placeholder: "e.g., update-crm-status" },
+      payload: { type: 'textarea', label: 'JSON Payload', placeholder: '{\n  "customerId": "cust_12345",\n  "newStatus": "Qualified Lead"\n}'},
     }),
     outputSchema: JSON.stringify({
       status: { type: 'badge' },
@@ -173,15 +161,18 @@ export const mockModules: Module[] = [
 
 const findUser = (id: string) => {
     const user = mockUsers.find(u => u.id === id);
-    if (!user) throw new Error("User not found in mock data");
+    if (!user) {
+        // Return a default/fallback user object to prevent crashes
+        return { id: 'usr_not_found', fullName: 'Unknown User', email: 'not@found.com', avatar: '' };
+    }
     return { id: user.id, fullName: user.fullName, email: user.email, avatar: user.avatar };
 }
 
 export const mockSubscriptions: Subscription[] = [
-    { id: 'sub_1', user: findUser('usr_1'), plan: 'monthly', status: 'active', startDate: '2023-09-26', endDate: '2023-10-26', lastPaymentDate: '2023-09-26', amount: 29.99 },
-    { id: 'sub_2', user: findUser('usr_2'), plan: 'trial', status: 'trialing', startDate: '2023-10-20', endDate: '2023-10-27', lastPaymentDate: '', amount: 0 },
-    { id: 'sub_3', user: findUser('usr_3'), plan: 'yearly', status: 'expired', startDate: '2022-10-15', endDate: '2023-10-15', lastPaymentDate: '2022-10-15', amount: 299.99 },
-    { id: 'sub_4', user: findUser('usr_4'), plan: 'monthly', status: 'cancelled', startDate: '2023-07-01', endDate: '2023-08-01', lastPaymentDate: '2023-07-01', amount: 29.99 },
+    { id: 'sub_1', user: findUser('usr_1'), plan: 'monthly', status: 'active', lastPaymentDate: '2023-09-26', amount: 29.99 },
+    { id: 'sub_2', user: findUser('usr_2'), plan: 'trial', status: 'trialing', lastPaymentDate: '', amount: 0 },
+    { id: 'sub_3', user: findUser('usr_3'), plan: 'yearly', status: 'expired', lastPaymentDate: '2022-10-15', amount: 299.99 },
+    { id: 'sub_4', user: findUser('usr_4'), plan: 'monthly', status: 'cancelled', lastPaymentDate: '2023-07-01', amount: 29.99 },
 ];
 
 export const mockPlans: Plan[] = [
@@ -199,7 +190,7 @@ export const mockPlans: Plan[] = [
         price: '$29',
         pricePeriod: '/month',
         description: 'Perfect for individuals and small teams.',
-        features: ['All modules access', 'Unlimited n8n calls', 'Email support'],
+        features: ['All modules access', 'Unlimited n8an calls', 'Email support'],
         popular: false,
     },
     {

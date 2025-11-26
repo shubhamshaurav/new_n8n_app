@@ -102,13 +102,6 @@ export const columns: ColumnDef<User>[] = [
     }
   },
   {
-    accessorKey: 'lastLogin',
-    header: 'Last Login',
-    cell: ({ row }) => {
-        return <span>{new Date(row.getValue('lastLogin')).toLocaleDateString()}</span>
-    }
-  },
-  {
     id: 'actions',
     cell: ({ row }) => <DataTableRowActions row={row} />,
   },

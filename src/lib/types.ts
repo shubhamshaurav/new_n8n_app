@@ -12,8 +12,6 @@ export type User = {
   subscriptionStatus: 'active' | 'trialing' | 'expired' | 'cancelled' | 'payment_failed';
   subscriptionPlan: 'monthly' | 'yearly' | 'trial' | null;
   subscriptionEndDate: string | null;
-  createdAt: string;
-  lastLogin: string;
   avatar: string;
   status: 'active' | 'suspended';
 };
@@ -36,8 +34,6 @@ export type Subscription = {
   user: Pick<User, 'id' | 'fullName' | 'email' | 'avatar'>;
   plan: 'monthly' | 'yearly' | 'trial';
   status: 'active' | 'trialing' | 'expired' | 'cancelled' | 'payment_failed';
-  startDate: string;
-  endDate: string | null;
   lastPaymentDate: string;
   amount: number;
 };

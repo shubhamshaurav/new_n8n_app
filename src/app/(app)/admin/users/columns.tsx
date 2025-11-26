@@ -59,6 +59,10 @@ export const columns: ColumnDef<User>[] = [
     },
   },
   {
+    accessorKey: 'email',
+    header: 'Email',
+  },
+  {
     accessorKey: 'companyName',
     header: 'Company',
   },

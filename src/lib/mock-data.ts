@@ -1,4 +1,4 @@
-import type { User, Module, Subscription, Plan, ActivityEvent } from '@/lib/types';
+import type { User, Module, Subscription, Plan, ActivityEvent, SavedResult } from '@/lib/types';
 
 export const mockUsers: User[] = [
   {
@@ -249,4 +249,40 @@ export const mockActivity: ActivityEvent[] = [
     target: 'API Trigger',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(), // 8 hours ago
   }
+];
+
+export const mockSavedResults: SavedResult[] = [
+  {
+    id: 'res_1',
+    userId: 'usr_1',
+    moduleId: 'mod_1',
+    moduleName: 'User Lookup',
+    savedAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
+    data: {
+      name: 'Test User 1',
+      company: 'Alpha Corp',
+    },
+  },
+  {
+    id: 'res_2',
+    userId: 'usr_1',
+    moduleId: 'mod_3',
+    moduleName: 'API Trigger',
+    savedAt: new Date(Date.now() - 1000 * 60 * 60 * 25).toISOString(), // 25 hours ago
+    data: {
+      status: 'Success',
+      message: 'Workflow "Update CRM" executed successfully.',
+    },
+  },
+  {
+    id: 'res_3',
+    userId: 'usr_1',
+    moduleId: 'mod_1',
+    moduleName: 'User Lookup',
+    savedAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(), // 3 days ago
+    data: {
+      name: 'Test User 2',
+      company: 'Beta LLC',
+    },
+  },
 ];

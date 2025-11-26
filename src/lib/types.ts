@@ -59,3 +59,12 @@ export type ActivityEvent = {
   target: string;
   createdAt: string;
 };
+
+export type SavedResult = {
+  id: string;
+  userId: string;
+  moduleId: string;
+  moduleName: string;
+  savedAt: string;
+  data: Record<string, any>;
+};

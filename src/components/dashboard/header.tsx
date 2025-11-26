@@ -64,7 +64,7 @@ export function Header() {
             if (segment === 'dashboard' && index === 0 && segments.length > 1) return null;
             let currentPath = `/${segments.slice(0, index + 1).join('/')}`;
             const isLast = index === segments.length - 1;
-            let name = segment.charAt(0).toUpperCase() + segment.slice(1);
+            let name = segment.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
             
             if (segment === 'module' && moduleName) {
               return null; // Don't show the 'module' segment itself
@@ -126,6 +126,10 @@ export function Header() {
                   {mod.name}
               </Link>
             ))}
+            <Link href="/dashboard/saved-results" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
+                {getIcon('Bookmark')}
+                Saved Results
+            </Link>
             {user?.role === 'admin' && (
                  <Link href="/admin/dashboard" className="flex items-center gap-4 px-2.5 font-semibold text-foreground">
                     {getIcon('Shield')}

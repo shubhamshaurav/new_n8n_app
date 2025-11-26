@@ -9,6 +9,7 @@ import { SubscriptionCard } from '@/components/shared/subscription-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { mockPlans } from '@/lib/mock-data';
 
 export default function AccountPage() {
   const { user } = useAuth();
@@ -31,6 +32,19 @@ export default function AccountPage() {
         return 'outline';
     }
   };
+
+  const getPlanId = (planName: string | null) => {
+    switch (planName) {
+      case 'monthly':
+        return 'plan_monthly';
+      case 'yearly':
+        return 'plan_yearly';
+      case 'trial':
+        return 'plan_trial';
+      default:
+        return null;
+    }
+  }
 
   return (
     <div className="grid gap-6">
@@ -110,30 +124,18 @@ export default function AccountPage() {
         <h2 className="text-2xl font-bold tracking-tight">Available Plans</h2>
         <p className="text-muted-foreground">Choose the plan that's right for you.</p>
         <div className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <SubscriptionCard 
-                plan="7-day trial"
-                price="Free"
-                description="Explore all features for 7 days."
-                features={['All modules access', 'Unlimited n8n calls', 'Community support']}
-                isCurrent={user.subscriptionPlan === 'trial'}
-            />
-             <SubscriptionCard 
-                plan="Monthly"
-                price="$29"
-                pricePeriod="/month"
-                description="Perfect for individuals and small teams."
-                features={['All modules access', 'Unlimited n8n calls', 'Email support']}
-                isCurrent={user.subscriptionPlan === 'monthly'}
-            />
-             <SubscriptionCard 
-                plan="Yearly"
-                price="$299"
-                pricePeriod="/year"
-                description="Save money with an annual subscription."
-                features={['All modules access', 'Unlimited n8n calls', 'Priority support', '2 months free']}
-                isCurrent={user.subscriptionPlan === 'yearly'}
-                popular
-            />
+            {mockPlans.map(plan => (
+                <SubscriptionCard 
+                    key={plan.id}
+                    plan={plan.name}
+                    price={plan.price}
+                    pricePeriod={plan.pricePeriod}
+                    description={plan.description}
+                    features={plan.features}
+                    isCurrent={getPlanId(user.subscriptionPlan) === plan.id}
+                    popular={plan.popular}
+                />
+            ))}
         </div>
       </div>
     </div>

@@ -40,3 +40,13 @@ export type Subscription = {
   lastPaymentDate: string;
   amount: number;
 };
+
+export type Plan = {
+  id: string;
+  name: string;
+  price: string;
+  pricePeriod?: string;
+  description: string;
+  features: string[];
+  popular: boolean;
+};

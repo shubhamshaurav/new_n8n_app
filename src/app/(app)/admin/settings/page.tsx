@@ -18,11 +18,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { mockUsers } from '@/lib/mock-data';
-import type { User } from '@/lib/types';
+import { mockUsers, mockPlans } from '@/lib/mock-data';
+import type { User, Plan } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState } from 'react';
 import { PlusCircle, Trash2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { PlanBuilderForm } from '@/components/admin/plans/plan-builder-form';
+import { PlanList } from '@/components/admin/plans/plan-list';
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
@@ -30,6 +40,8 @@ export default function AdminSettingsPage() {
     mockUsers.filter((u) => u.role === 'admin')
   );
   const [emailToAdd, setEmailToAdd] = useState('');
+  const [plans, setPlans] = useState<Plan[]>(mockPlans);
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const handleAddAdmin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,16 +72,33 @@ export default function AdminSettingsPage() {
   };
 
   const handleRemoveAdmin = (userId: string) => {
-    const user = mockUsers.find(u => u.id === userId);
+    const user = mockUsers.find((u) => u.id === userId);
     if (user) {
       user.role = 'user'; // API call in real app
-      setAdmins(admins.filter(admin => admin.id !== userId));
+      setAdmins(admins.filter((admin) => admin.id !== userId));
       toast({
         title: 'Admin Removed',
         description: `${user.fullName}'s admin privileges have been revoked.`,
-      })
+      });
     }
   };
+
+  const handleSavePlan = (planData: Plan) => {
+    // In a real app, you'd have a unique ID generation strategy
+    const newPlan = { ...planData, id: planData.id || `plan_${Date.now()}`};
+    const existingIndex = plans.findIndex(p => p.id === newPlan.id);
+
+    if (existingIndex > -1) {
+      const updatedPlans = [...plans];
+      updatedPlans[existingIndex] = newPlan;
+      setPlans(updatedPlans);
+      toast({ title: 'Plan Updated', description: `The "${newPlan.name}" plan has been saved.`});
+    } else {
+      setPlans([...plans, newPlan]);
+       toast({ title: 'Plan Created', description: `The "${newPlan.name}" plan has been added.`});
+    }
+    setIsFormOpen(false);
+  }
 
   return (
     <div className="space-y-6">
@@ -138,19 +167,38 @@ export default function AdminSettingsPage() {
           </Card>
         </TabsContent>
         <TabsContent value="plans">
-          <Card>
-            <CardHeader>
-              <CardTitle>Subscription Plans</CardTitle>
-              <CardDescription>
-                Manage your subscription plans and pricing.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Subscription plan management UI coming soon.
-              </p>
-            </CardContent>
-          </Card>
+          <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+            <Card>
+              <CardHeader>
+                 <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>Subscription Plans</CardTitle>
+                        <CardDescription>
+                            Manage your subscription plans and pricing.
+                        </CardDescription>
+                    </div>
+                     <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            New Plan
+                        </Button>
+                    </DialogTrigger>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <PlanList plans={plans} onEdit={(plan) => setIsFormOpen(true)} />
+              </CardContent>
+            </Card>
+             <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                <DialogTitle>Create/Edit Plan</DialogTitle>
+                <DialogDescription>
+                    Define the details of the subscription plan.
+                </DialogDescription>
+                </DialogHeader>
+                <PlanBuilderForm onSave={handleSavePlan} />
+            </DialogContent>
+          </Dialog>
         </TabsContent>
         <TabsContent value="admins">
           <Card>
@@ -203,7 +251,11 @@ export default function AdminSettingsPage() {
                           </p>
                         </div>
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => handleRemoveAdmin(admin.id)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleRemoveAdmin(admin.id)}
+                      >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>

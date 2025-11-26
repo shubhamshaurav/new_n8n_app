@@ -1,4 +1,4 @@
-import type { User, Module, Subscription } from '@/lib/types';
+import type { User, Module, Subscription, Plan } from '@/lib/types';
 
 export const mockUsers: User[] = [
   {
@@ -176,4 +176,33 @@ export const mockSubscriptions: Subscription[] = [
     { id: 'sub_2', user: findUser('usr_2'), plan: 'trial', status: 'trialing', startDate: '2023-10-20', endDate: '2023-10-27', lastPaymentDate: '', amount: 0 },
     { id: 'sub_3', user: findUser('usr_3'), plan: 'yearly', status: 'expired', startDate: '2022-10-15', endDate: '2023-10-15', lastPaymentDate: '2022-10-15', amount: 299.99 },
     { id: 'sub_4', user: findUser('usr_4'), plan: 'monthly', status: 'cancelled', startDate: '2023-07-01', endDate: '2023-08-01', lastPaymentDate: '2023-07-01', amount: 29.99 },
+];
+
+export const mockPlans: Plan[] = [
+    {
+        id: 'plan_trial',
+        name: '7-day trial',
+        price: 'Free',
+        description: 'Explore all features for 7 days.',
+        features: ['All modules access', 'Unlimited n8n calls', 'Community support'],
+        popular: false,
+    },
+    {
+        id: 'plan_monthly',
+        name: 'Monthly',
+        price: '$29',
+        pricePeriod: '/month',
+        description: 'Perfect for individuals and small teams.',
+        features: ['All modules access', 'Unlimited n8n calls', 'Email support'],
+        popular: false,
+    },
+    {
+        id: 'plan_yearly',
+        name: 'Yearly',
+        price: '$299',
+        pricePeriod: '/year',
+        description: 'Save money with an annual subscription.',
+        features: ['All modules access', 'Unlimited n8n calls', 'Priority support', '2 months free'],
+        popular: true,
+    }
 ];

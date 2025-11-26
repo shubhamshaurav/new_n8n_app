@@ -1,0 +1,42 @@
+import type { icons } from 'lucide-react';
+
+export type User = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  companyName: string;
+  companyWebsite: string;
+  onboardingCompleted: boolean;
+  role: 'admin' | 'user';
+  subscriptionStatus: 'active' | 'trialing' | 'expired' | 'cancelled' | 'payment_failed';
+  subscriptionPlan: 'monthly' | 'yearly' | 'trial' | null;
+  createdAt: string;
+  lastLogin: string;
+  avatar: string;
+  status: 'active' | 'suspended';
+};
+
+export type Module = {
+  id: string;
+  name: string;
+  icon: keyof typeof icons;
+  type: 'form' | 'display' | 'api' | 'html';
+  code: string; // For 'html' type
+  n8nWebhookUrl?: string;
+  inputSchema: string; // JSON string for form generation
+  outputSchema: string; // JSON string for display formatting
+  createdAt: string;
+  order: number;
+};
+
+export type Subscription = {
+  id:string;
+  user: Pick<User, 'id' | 'fullName' | 'email' | 'avatar'>;
+  plan: 'monthly' | 'yearly' | 'trial';
+  status: 'active' | 'trialing' | 'expired' | 'cancelled' | 'payment_failed';
+  startDate: string;
+  endDate: string | null;
+  lastPaymentDate: string;
+  amount: number;
+};

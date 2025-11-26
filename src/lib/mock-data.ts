@@ -81,6 +81,22 @@ export const mockUsers: User[] = [
     avatar: 'https://picsum.photos/seed/avatar4/100/100',
     status: 'suspended',
   },
+  {
+    id: 'usr_5',
+    fullName: '',
+    email: 'new@user.com',
+    phone: '',
+    companyName: '',
+    companyWebsite: '',
+    onboardingCompleted: false,
+    role: 'user',
+    subscriptionStatus: 'trialing',
+    subscriptionPlan: 'trial',
+    createdAt: '2023-10-26T12:00:00Z',
+    lastLogin: '2023-10-26T12:00:00Z',
+    avatar: 'https://picsum.photos/seed/avatar5/100/100',
+    status: 'active',
+  },
 ];
 
 export const mockModules: Module[] = [

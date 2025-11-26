@@ -18,6 +18,7 @@ import { interpretModuleAccessRights } from '@/ai/flows/interpret-module-access-
 import type { Module } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { SubscriptionAlert } from '@/components/dashboard/subscription-alert';
 
 type ModuleWithAccess = Module & {
   accessGranted: boolean;
@@ -34,6 +35,7 @@ export default function Dashboard() {
       if (!user) return;
       setLoading(true);
       const modulesWithAccess: ModuleWithAccess[] = [];
+      // Using a for...of loop to run promises sequentially to avoid rate-limiting
       for (const module of mockModules) {
         const result = await interpretModuleAccessRights({
           userRole: user.role,
@@ -70,6 +72,8 @@ export default function Dashboard() {
           Here are the tools available for you.
         </p>
       </div>
+
+      <SubscriptionAlert />
 
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

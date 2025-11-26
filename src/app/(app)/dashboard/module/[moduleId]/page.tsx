@@ -9,6 +9,13 @@ import { interpretModuleAccessRights } from '@/ai/flows/interpret-module-access-
 // This is a placeholder for getting the current user.
 // In a real app, you'd get this from your auth session.
 const getCurrentUser = () => {
+  if (typeof window !== 'undefined') {
+    const sessionUserEmail = sessionStorage.getItem('user_email');
+     if (sessionUserEmail) {
+      return mockUsers.find(u => u.email === sessionUserEmail);
+    }
+  }
+  // Fallback for server-side rendering if needed, though this page will be client-rendered.
   return mockUsers.find(u => u.email === 'alice.j@example.com');
 }
 
@@ -20,6 +27,8 @@ export default async function ModulePage({ params }: { params: { moduleId: strin
     notFound();
   }
 
+  // This check is now redundant if the dashboard already filters,
+  // but it's good for defense-in-depth if a user navigates directly.
   const accessCheckResult = await interpretModuleAccessRights({
     userRole: user.role,
     subscriptionStatus: user.subscriptionStatus,

@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Terminal } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 interface ModuleRendererProps {
   module: Module;
@@ -25,6 +26,10 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+  
+  const handleSelectChange = (name: string, value: string) => {
+    setFormData({ ...formData, [name]: value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,6 +70,7 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
       <form onSubmit={handleSubmit} className="space-y-4">
         {Object.entries(schema).map(([key, value]: [string, any]) => {
           const fieldId = `${module.id}-${key}`;
+          
           if (value.type === 'textarea') {
             return (
               <div key={key} className="space-y-2">
@@ -74,11 +80,32 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
                   name={key}
                   onChange={handleInputChange}
                   required={value.required}
-                  placeholder={`Enter ${value.label}`}
+                  placeholder={value.placeholder || `Enter ${value.label}`}
                 />
               </div>
             );
           }
+          
+          if (value.type === 'dropdown') {
+            return (
+              <div key={key} className="space-y-2">
+                <Label htmlFor={fieldId}>{value.label}</Label>
+                 <Select onValueChange={(selectValue) => handleSelectChange(key, selectValue)} name={key} required={value.required}>
+                  <SelectTrigger id={fieldId}>
+                    <SelectValue placeholder={value.placeholder || `Select ${value.label}`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {value.options?.map((option: {label: string, value: string}) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )
+          }
+
           return (
             <div key={key} className="space-y-2">
               <Label htmlFor={fieldId}>{value.label}</Label>
@@ -88,7 +115,7 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
                 type={value.type}
                 onChange={handleInputChange}
                 required={value.required}
-                placeholder={`Enter ${value.label}`}
+                placeholder={value.placeholder || `Enter ${value.label}`}
               />
             </div>
           );

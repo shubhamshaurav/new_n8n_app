@@ -27,9 +27,10 @@ export default function AdminSettingsPage() {
       </div>
 
       <Tabs defaultValue="integrations" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="integrations">Integrations</TabsTrigger>
           <TabsTrigger value="branding">Branding</TabsTrigger>
+          <TabsTrigger value="plans">Plans</TabsTrigger>
           <TabsTrigger value="admins">Admin Accounts</TabsTrigger>
         </TabsList>
         <TabsContent value="integrations">
@@ -79,6 +80,17 @@ export default function AdminSettingsPage() {
                     <Button>Save Branding</Button>
                 </CardFooter>
             </Card>
+        </TabsContent>
+        <TabsContent value="plans">
+          <Card>
+            <CardHeader>
+              <CardTitle>Subscription Plans</CardTitle>
+              <CardDescription>Manage your subscription plans and pricing.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground">Subscription plan management UI coming soon.</p>
+            </CardContent>
+          </Card>
         </TabsContent>
         <TabsContent value="admins">
             <Card>

@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -5,18 +7,70 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
+} from '@/components/ui/card';
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from '@/components/ui/tabs'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+} from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { mockUsers } from '@/lib/mock-data';
+import type { User } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useState } from 'react';
+import { PlusCircle, Trash2 } from 'lucide-react';
 
 export default function AdminSettingsPage() {
+  const { toast } = useToast();
+  const [admins, setAdmins] = useState<User[]>(
+    mockUsers.filter((u) => u.role === 'admin')
+  );
+  const [emailToAdd, setEmailToAdd] = useState('');
+
+  const handleAddAdmin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const user = mockUsers.find((u) => u.email === emailToAdd);
+    if (user) {
+      if (user.role !== 'admin') {
+        user.role = 'admin'; // In a real app, this would be an API call
+        setAdmins([...admins, user]);
+        toast({
+          title: 'Admin Added',
+          description: `${user.fullName} has been granted admin privileges.`,
+        });
+        setEmailToAdd('');
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Already an Admin',
+          description: `${user.fullName} already has admin privileges.`,
+        });
+      }
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'User Not Found',
+        description: `No user found with the email ${emailToAdd}.`,
+      });
+    }
+  };
+
+  const handleRemoveAdmin = (userId: string) => {
+    const user = mockUsers.find(u => u.id === userId);
+    if (user) {
+      user.role = 'user'; // API call in real app
+      setAdmins(admins.filter(admin => admin.id !== userId));
+      toast({
+        title: 'Admin Removed',
+        description: `${user.fullName}'s admin privileges have been revoked.`,
+      })
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -61,49 +115,105 @@ export default function AdminSettingsPage() {
           </Card>
         </TabsContent>
         <TabsContent value="branding">
-            <Card>
-                <CardHeader>
-                    <CardTitle>App Branding</CardTitle>
-                    <CardDescription>Customize the look and feel of your application.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                     <div className="space-y-2">
-                        <Label htmlFor="appName">App Name</Label>
-                        <Input id="appName" defaultValue="SaaSForge" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="logo">Logo</Label>
-                        <Input id="logo" type="file" />
-                    </div>
-                </CardContent>
-                <CardFooter>
-                    <Button>Save Branding</Button>
-                </CardFooter>
-            </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>App Branding</CardTitle>
+              <CardDescription>
+                Customize the look and feel of your application.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="appName">App Name</Label>
+                <Input id="appName" defaultValue="SaaSForge" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="logo">Logo</Label>
+                <Input id="logo" type="file" />
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button>Save Branding</Button>
+            </CardFooter>
+          </Card>
         </TabsContent>
         <TabsContent value="plans">
           <Card>
             <CardHeader>
               <CardTitle>Subscription Plans</CardTitle>
-              <CardDescription>Manage your subscription plans and pricing.</CardDescription>
+              <CardDescription>
+                Manage your subscription plans and pricing.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">Subscription plan management UI coming soon.</p>
+              <p className="text-muted-foreground">
+                Subscription plan management UI coming soon.
+              </p>
             </CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="admins">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Admin Accounts</CardTitle>
-                    <CardDescription>Manage users with administrator privileges.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">Admin account management UI coming soon.</p>
-                </CardContent>
-            </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Admin Accounts</CardTitle>
+              <CardDescription>
+                Manage users with administrator privileges.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div>
+                <form
+                  onSubmit={handleAddAdmin}
+                  className="flex w-full max-w-sm items-center space-x-2"
+                >
+                  <Input
+                    type="email"
+                    placeholder="user@example.com"
+                    value={emailToAdd}
+                    onChange={(e) => setEmailToAdd(e.target.value)}
+                    required
+                  />
+                  <Button type="submit">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add Admin
+                  </Button>
+                </form>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-sm font-medium text-muted-foreground">
+                  Current Admins
+                </h3>
+                <div className="rounded-md border">
+                  {admins.map((admin) => (
+                    <div
+                      key={admin.id}
+                      className="flex items-center justify-between p-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-9 w-9">
+                          <AvatarImage src={admin.avatar} />
+                          <AvatarFallback>
+                            {admin.fullName.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-semibold">{admin.fullName}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {admin.email}
+                          </p>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={() => handleRemoveAdmin(admin.id)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

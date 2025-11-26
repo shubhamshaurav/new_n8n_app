@@ -10,8 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Terminal } from 'lucide-react';
 import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   mode: 'login' | 'signup';
@@ -199,6 +200,21 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
         )}{' '}
         Google
       </Button>
+      {mode === 'login' && (
+        <Alert variant="default" className="mt-4">
+          <Terminal className="h-4 w-4" />
+          <AlertTitle>Demo Accounts</AlertTitle>
+          <AlertDescription>
+            <p>Use any of these emails to log in:</p>
+            <ul className="list-disc pl-5 mt-2 text-xs">
+                <li>alice.j@example.com (User)</li>
+                <li>admin@saasforge.com (Admin)</li>
+                <li>new@user.com (New user, triggers onboarding)</li>
+            </ul>
+            <p className="mt-2">Use any password.</p>
+          </AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }

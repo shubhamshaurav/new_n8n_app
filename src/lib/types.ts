@@ -50,3 +50,11 @@ export type Plan = {
   features: string[];
   popular: boolean;
 };
+
+export type ActivityEvent = {
+  id: string;
+  user: Pick<User, 'fullName' | 'avatar'>;
+  action: string;
+  target: string;
+  createdAt: string;
+};

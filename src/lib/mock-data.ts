@@ -1,4 +1,4 @@
-import type { User, Module, Subscription, Plan } from '@/lib/types';
+import type { User, Module, Subscription, Plan, ActivityEvent } from '@/lib/types';
 
 export const mockUsers: User[] = [
   {
@@ -205,4 +205,42 @@ export const mockPlans: Plan[] = [
         features: ['All modules access', 'Unlimited n8n calls', 'Priority support', '2 months free'],
         popular: true,
     }
+];
+
+export const mockActivity: ActivityEvent[] = [
+  {
+    id: 'act_1',
+    user: { fullName: 'Alice Johnson', avatar: 'https://picsum.photos/seed/avatar1/100/100' },
+    action: 'subscribed to',
+    target: 'Monthly Plan',
+    createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(), // 5 minutes ago
+  },
+  {
+    id: 'act_2',
+    user: { fullName: 'Bob Smith', avatar: 'https://picsum.photos/seed/avatar2/100/100' },
+    action: 'ran module',
+    target: 'User Lookup',
+    createdAt: new Date(Date.now() - 1000 * 60 * 22).toISOString(), // 22 minutes ago
+  },
+  {
+    id: 'act_3',
+    user: { fullName: 'Admin User', avatar: 'https://picsum.photos/seed/admin/100/100' },
+    action: 'created module',
+    target: 'Welcome Guide',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(), // 1 hour ago
+  },
+  {
+    id: 'act_4',
+    user: { fullName: 'Diana Prince', avatar: 'https://picsum.photos/seed/avatar4/100/100' },
+    action: 'was suspended',
+    target: '',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(), // 3 hours ago
+  },
+    {
+    id: 'act_5',
+    user: { fullName: 'Charlie Brown', avatar: 'https://picsum.photos/seed/avatar3/100/100' },
+    action: 'ran module',
+    target: 'API Trigger',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(), // 8 hours ago
+  }
 ];

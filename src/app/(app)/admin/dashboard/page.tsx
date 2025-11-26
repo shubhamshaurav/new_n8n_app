@@ -8,6 +8,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { Users, CreditCard, Activity, ArrowUpRight, PlusCircle, Box, UserPlus } from 'lucide-react'
 import Link from 'next/link'
+import { mockActivity } from '@/lib/mock-data'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { formatDistanceToNow } from 'date-fns'
 
 const stats = [
   { title: 'Total Users', value: '1,254', change: '+12.5%', icon: Users },
@@ -61,7 +64,25 @@ export default function AdminDashboard() {
                 <CardDescription>A log of recent user and system events.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">Activity feed coming soon.</p>
+              <div className="space-y-4">
+                {mockActivity.map((event) => (
+                  <div key={event.id} className="flex items-center gap-4">
+                    <Avatar className="h-9 w-9">
+                        <AvatarImage src={event.user.avatar} />
+                        <AvatarFallback>{event.user.fullName.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                        <p className="text-sm">
+                            <span className="font-semibold">{event.user.fullName}</span> {event.action}{' '}
+                            {event.target && <span className="font-semibold">{event.target}</span>}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            {formatDistanceToNow(new Date(event.createdAt), { addSuffix: true })}
+                        </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </CardContent>
         </Card>
         <Card>

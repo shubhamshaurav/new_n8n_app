@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -7,8 +9,8 @@ import {
 } from '@/components/ui/card'
 import { DataTable } from '@/app/(app)/admin/users/data-table'
 import { mockSubscriptions } from '@/lib/mock-data'
-import { ColumnDef } from '@tanstack/react-table'
-import { Subscription } from '@/lib/types'
+import { type ColumnDef } from '@tanstack/react-table'
+import type { Subscription } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'

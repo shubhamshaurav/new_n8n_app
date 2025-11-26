@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   mode: 'login' | 'signup';
@@ -131,7 +132,15 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
             )}
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
+            <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                {mode === 'login' && (
+                    <Link href="/forgot-password"
+                        className="text-sm font-medium text-primary hover:underline underline-offset-4">
+                        Forgot password?
+                    </Link>
+                )}
+            </div>
             <Input
               id="password"
               placeholder="••••••••"

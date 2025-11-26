@@ -1,10 +1,54 @@
+
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { MountainIcon, Zap, Box, Users, CreditCard, Code, Share2 } from 'lucide-react';
+import { MountainIcon, Zap, Box, Users, CreditCard, Code, Share2, Loader2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function LandingPage() {
+  const { toast } = useToast();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleDemoRequestSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsLoading(true);
+
+    // In a real app, you'd send this data to your CRM or backend.
+    const formData = new FormData(event.currentTarget);
+    console.log({
+      name: formData.get('name'),
+      email: formData.get('email'),
+      contact: formData.get('contact'),
+    });
+
+    setTimeout(() => {
+      setIsLoading(false);
+      toast({
+        title: 'Thank You!',
+        description: 'Your demo request has been received. Redirecting you to the signup page...',
+      });
+      setIsModalOpen(false);
+      router.push('/signup');
+    }, 1500);
+  };
+
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="px-4 lg:px-6 h-16 flex items-center shadow-sm">
@@ -47,9 +91,43 @@ export default function LandingPage() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="#contact">Request a Demo</Link>
-                  </Button>
+                    <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                        <DialogTrigger asChild>
+                            <Button size="lg">Request a Demo</Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                            <DialogTitle>Request a Demo</DialogTitle>
+                            <DialogDescription>
+                                Fill out the form below and we'll get you set up with a demo account.
+                            </DialogDescription>
+                            </DialogHeader>
+                            <form onSubmit={handleDemoRequestSubmit} className="grid gap-4 py-4">
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="name" className="text-right">
+                                    Name
+                                    </Label>
+                                    <Input id="name" name="name" required className="col-span-3" />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="email" className="text-right">
+                                    Email
+                                    </Label>
+                                    <Input id="email" name="email" type="email" required className="col-span-3" />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="contact" className="text-right">
+                                    Contact No.
+                                    </Label>
+                                    <Input id="contact" name="contact" required className="col-span-3" />
+                                </div>
+                                <Button type="submit" disabled={isLoading}>
+                                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    Submit Request
+                                </Button>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
                 </div>
               </div>
               <img
@@ -178,3 +256,5 @@ export default function LandingPage() {
     </div>
   );
 }
+
+    

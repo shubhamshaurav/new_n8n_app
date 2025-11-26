@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Loader2, AlertCircle } from 'lucide-react';
 import { interpretModuleAccessRights } from '@/ai/flows/interpret-module-access-rights';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, use } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 
@@ -18,9 +18,9 @@ type AccessState = {
   error?: string | null;
 };
 
-export default function ModulePage({ params }: { params: { moduleId: string } }) {
+export default function ModulePage({ params: { moduleId } }: { params: { moduleId: string } }) {
   const { user } = useAuth();
-  const module = mockModules.find((m) => m.id === params.moduleId);
+  const module = mockModules.find((m) => m.id === moduleId);
   const [accessState, setAccessState] = useState<AccessState>({
     loading: true,
     accessGranted: false,

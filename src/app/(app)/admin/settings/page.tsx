@@ -100,6 +100,13 @@ export default function AdminSettingsPage() {
     setIsFormOpen(false);
   }
 
+  const handleSaveChanges = (section: string) => {
+    toast({
+        title: 'Settings Saved!',
+        description: `Your ${section} settings have been updated.`
+    })
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -139,7 +146,7 @@ export default function AdminSettingsPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button>Save Changes</Button>
+              <Button onClick={() => handleSaveChanges('integration')}>Save Changes</Button>
             </CardFooter>
           </Card>
         </TabsContent>
@@ -162,7 +169,7 @@ export default function AdminSettingsPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button>Save Branding</Button>
+              <Button onClick={() => handleSaveChanges('branding')}>Save Branding</Button>
             </CardFooter>
           </Card>
         </TabsContent>

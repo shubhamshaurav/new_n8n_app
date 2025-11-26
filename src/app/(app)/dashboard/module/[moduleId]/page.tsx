@@ -1,13 +1,13 @@
 'use client';
 
 import { notFound } from 'next/navigation';
-import { mockModules, mockUsers } from '@/lib/mock-data';
+import { mockModules } from '@/lib/mock-data';
 import { ModuleRenderer } from '@/components/dashboard/module-renderer';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Loader2, AlertCircle } from 'lucide-react';
 import { interpretModuleAccessRights } from '@/ai/flows/interpret-module-access-rights';
-import { useEffect, useState, useCallback, use } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 
@@ -18,7 +18,8 @@ type AccessState = {
   error?: string | null;
 };
 
-export default function ModulePage({ params: { moduleId } }: { params: { moduleId: string } }) {
+export default function ModulePage({ params }: { params: { moduleId: string } }) {
+  const { moduleId } = params;
   const { user } = useAuth();
   const module = mockModules.find((m) => m.id === moduleId);
   const [accessState, setAccessState] = useState<AccessState>({

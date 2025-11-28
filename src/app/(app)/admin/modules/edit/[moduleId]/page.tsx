@@ -8,6 +8,12 @@ import {
 import { ModuleBuilderForm } from '@/components/admin/modules/module-builder-form';
 import { mockModules } from '@/lib/mock-data';
 import { notFound } from 'next/navigation';
+
+export async function generateStaticParams() {
+    return mockModules.map((module) => ({
+        moduleId: module.id,
+    }));
+}
   
 export default function EditModulePage({ params }: { params: { moduleId: string }}) {
     const { moduleId } = params;

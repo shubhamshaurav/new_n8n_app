@@ -155,39 +155,47 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
     );
   };
 
-  const renderResponse = () => {
+    const renderResponse = () => {
     if (!response) return null;
-    const schema = JSON.parse(module.outputSchema);
+
+    let schema;
+    try {
+        schema = JSON.parse(module.outputSchema);
+    } catch (error) {
+        console.error("Invalid output schema:", error);
+        schema = {}; // Fallback to an empty schema
+    }
 
     return (
-      <div className="space-y-4 rounded-lg border bg-secondary/50 p-4">
-        <div className="flex justify-between items-center">
-            <h3 className="font-semibold text-lg">Result</h3>
-            <Button variant="ghost" size="sm" onClick={handleSaveResult}>
-                <Save className="mr-2 h-4 w-4" />
-                Save Result
-            </Button>
-        </div>
-        {Object.entries(response).map(([key, value]) => {
-          const fieldSchema = schema[key];
-          if (!fieldSchema) return <div key={key}><span className="font-semibold">{key}:</span> {String(value)}</div>;
+        <div className="space-y-4 rounded-lg border bg-secondary/50 p-4">
+            <div className="flex justify-between items-center">
+                <h3 className="font-semibold text-lg">Result</h3>
+                <Button variant="ghost" size="sm" onClick={handleSaveResult}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save Result
+                </Button>
+            </div>
+            {Object.entries(response).map(([key, value]) => {
+                const fieldSchema = schema ? schema[key] : null;
+                if (!fieldSchema) return <div key={key}><span className="font-semibold">{key}:</span> {String(value)}</div>;
 
-          switch (fieldSchema.type) {
-            case 'badge':
-              return <div key={key} className="flex items-center gap-2"><span className="font-semibold capitalize">{fieldSchema.label || key}:</span> <Badge>{String(value)}</Badge></div>;
-            case 'heading':
-              return <h4 key={key} className="text-xl font-bold">{String(value)}</h4>
-            case 'paragraph':
-              return <p key={key}>{String(value)}</p>
-            case 'date':
-              return <div key={key} className="text-sm text-muted-foreground"><span className="font-semibold">{fieldSchema.label || 'Date'}:</span> {new Date(String(value)).toLocaleString()}</div>
-            default:
-              return <div key={key}><span className="font-semibold capitalize">{fieldSchema.label || key}:</span> {String(value)}</div>;
-          }
-        })}
-      </div>
+                switch (fieldSchema.type) {
+                    case 'badge':
+                        return <div key={key} className="flex items-center gap-2"><span className="font-semibold capitalize">{fieldSchema.label || key}:</span> <Badge>{String(value)}</Badge></div>;
+                    case 'heading':
+                        return <h4 key={key} className="text-xl font-bold">{String(value)}</h4>
+                    case 'paragraph':
+                        return <p key={key}>{String(value)}</p>
+                    case 'date':
+                        return <div key={key} className="text-sm text-muted-foreground"><span className="font-semibold">{fieldSchema.label || 'Date'}:</span> {new Date(String(value)).toLocaleString()}</div>
+                    default:
+                        return <div key={key}><span className="font-semibold capitalize">{fieldSchema.label || key}:</span> {String(value)}</div>;
+                }
+            })}
+        </div>
     )
-  };
+    };
+
 
   const renderContent = () => {
     switch (module.type) {

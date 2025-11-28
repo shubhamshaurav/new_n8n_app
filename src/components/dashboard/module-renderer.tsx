@@ -14,6 +14,8 @@ import * as LucideIcons from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { useAuth } from '@/hooks/use-auth';
+import { TableModule } from './modules/table-module';
+import { OnboardingForm } from '../auth/onboarding-form';
 
 interface ModuleRendererProps {
   module: Module;
@@ -25,6 +27,12 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [response, setResponse] = useState<Record<string, any> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Reset state when the module changes to prevent stale data
+  useEffect(() => {
+    setFormData({});
+    setResponse(null);
+  }, [module.id]);
 
   const fetchData = async (body?: Record<string, any>) => {
     setIsLoading(true);
@@ -70,8 +78,7 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
       fetchData();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [module.type]);
-
+  }, [module.type, module.id]); // Added module.id to re-trigger on change
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -96,7 +103,15 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
   }
 
   const renderForm = () => {
-    const schema = JSON.parse(module.inputSchema);
+    // Added a try-catch block for safer schema parsing
+    let schema;
+    try {
+        schema = JSON.parse(module.inputSchema);
+    } catch (error) {
+        console.error("Invalid input schema:", error);
+        return <p className="text-red-500">Error: Could not load form due to invalid schema.</p>;
+    }
+
     return (
       <form onSubmit={handleSubmit} className="space-y-4">
         {Object.entries(schema).map(([key, value]: [string, any]) => {
@@ -109,6 +124,7 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
                 <Textarea
                   id={fieldId}
                   name={key}
+                  value={formData[key] || ''} // Controlled component
                   onChange={handleInputChange}
                   required={value.required}
                   placeholder={value.placeholder || `Enter ${value.label}`}
@@ -117,20 +133,29 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
             );
           }
 
-          if (value.type === 'dropdown') {
+          if (value.type === 'dropdown' || value.type === 'select') {
             return (
               <div key={key} className="space-y-2">
                 <Label htmlFor={fieldId}>{value.label}</Label>
-                <Select onValueChange={(selectValue) => handleSelectChange(key, selectValue)} name={key} required={value.required}>
+                <Select
+                  name={key}
+                  required={value.required}
+                  onValueChange={(selectValue) => handleSelectChange(key, selectValue)}
+                  value={formData[key] || ''} // Controlled component
+                >
                   <SelectTrigger id={fieldId}>
                     <SelectValue placeholder={value.placeholder || `Select ${value.label}`} />
                   </SelectTrigger>
                   <SelectContent>
-                    {value.options?.map((option: { label: string, value: string }) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
+                    {value.options?.map((option: any) => {
+                      const optionValue = typeof option === 'object' ? option.value : option;
+                      const optionLabel = typeof option === 'object' ? option.label : option;
+                      return (
+                          <SelectItem key={optionValue} value={optionValue}>
+                              {optionLabel}
+                          </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>
@@ -144,6 +169,7 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
                 id={fieldId}
                 name={key}
                 type={value.type}
+                value={formData[key] || ''} // Controlled component
                 onChange={handleInputChange}
                 required={value.required}
                 placeholder={value.placeholder || `Enter ${value.label}`}
@@ -151,6 +177,13 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
             </div>
           );
         })}
+        {/* Moved button inside form for proper submission handling */}
+        <div className="flex justify-end pt-4">
+          <Button type="submit" disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Execute
+          </Button>
+        </div>
       </form>
     );
   };
@@ -170,7 +203,7 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
         <div className="space-y-4 rounded-lg border bg-secondary/50 p-4">
             <div className="flex justify-between items-center">
                 <h3 className="font-semibold text-lg">Result</h3>
-                <Button variant="ghost" size="sm" onClick={handleSaveResult}>
+                <Button variant="outline" size="sm" onClick={handleSaveResult}>
                     <Save className="mr-2 h-4 w-4" />
                     Save Result
                 </Button>
@@ -208,6 +241,10 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
         if (isLoading) return null; // Loading state handled by the main loader
         if (response) return renderResponse();
         return <p>No content to display.</p>;
+      case 'table':
+        return <TableModule module={module} />;
+      case 'onboarding':
+        return <OnboardingForm module={module} />;
       default:
         return <p>Unknown module type.</p>;
     }
@@ -227,15 +264,8 @@ export function ModuleRenderer({ module }: ModuleRendererProps) {
             </div>
           </div>
         </CardHeader>
-        {module.type !== 'display' && <CardContent>{renderContent()}</CardContent>}
-        {(module.type === 'form' || module.type === 'api') && (
-          <CardFooter className="flex justify-end">
-            <Button onClick={handleSubmit} disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Execute
-            </Button>
-          </CardFooter>
-        )}
+        <CardContent>{renderContent()}</CardContent>
+        {/* The footer with the button has been removed from here for form/api modules */}
       </Card>
 
       {(isLoading || (response && module.type !== 'display')) && (

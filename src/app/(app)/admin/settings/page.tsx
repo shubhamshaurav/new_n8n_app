@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { mockUsers, mockPlans } from '@/lib/mock-data';
-import type { User, Plan } from '@/lib/types';
+import type { User, Plan, Module } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState } from 'react';
 import { PlusCircle, Trash2 } from 'lucide-react';
@@ -34,6 +34,8 @@ import {
 import { PlanBuilderForm } from '@/components/admin/plans/plan-builder-form';
 import { PlanList } from '@/components/admin/plans/plan-list';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { OnboardingForm } from '@/components/auth/onboarding-form';
+import { ModuleBuilder } from '@/components/admin/module-builder';
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
@@ -45,6 +47,29 @@ export default function AdminSettingsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [paymentGateway, setPaymentGateway] = useState('cashfree');
 
+  const [onboardingModule, setOnboardingModule] = useState<Module>({
+    id: 'mod_onboarding',
+    name: 'Complete Your Profile',
+    icon: 'UserCheck',
+    type: 'onboarding',
+    code: '',
+    n8nWebhookUrl: 'https://n8n.example.com/webhook/onboarding-submit',
+    inputSchema: JSON.stringify({
+      fullName: { type: 'text', label: 'Full Name', required: true, placeholder: 'John Doe', gridWidth: 1 },
+      phone: { type: 'tel', label: 'Phone Number', required: true, placeholder: '(123) 456-7890', gridWidth: 1 },
+      companyName: { type: 'text', label: 'Company Name', required: true, placeholder: 'Acme Inc.', gridWidth: 2 },
+      companyWebsite: { type: 'url', label: 'Company Website', required: true, placeholder: 'https://acme.com', gridWidth: 2 },
+      interests: { type: 'select', label: 'Primary Interest', required: true, options: [
+        { label: 'Sales & CRM', value: 'sales' },
+        { label: 'Marketing Automation', value: 'marketing' },
+        { label: 'Internal Tools', value: 'internal' },
+        { label: 'Other', value: 'other' },
+      ], gridWidth: 2 },
+    }),
+    outputSchema: '{}',
+    createdAt: '2023-01-15T09:00:00Z',
+    order: -1,
+  });
 
   const handleAddAdmin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,6 +128,11 @@ export default function AdminSettingsPage() {
     setIsFormOpen(false);
   }
 
+  const handleDeletePlan = (planId: string) => {
+    setPlans(plans.filter((p) => p.id !== planId));
+    toast({ title: 'Plan Deleted', description: 'The plan has been removed.' });
+  };
+
   const handleSaveChanges = (section: string) => {
     toast({
         title: 'Settings Saved!',
@@ -120,11 +150,12 @@ export default function AdminSettingsPage() {
       </div>
 
       <Tabs defaultValue="integrations" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="integrations">Integrations</TabsTrigger>
           <TabsTrigger value="branding">Branding</TabsTrigger>
           <TabsTrigger value="plans">Plans</TabsTrigger>
           <TabsTrigger value="admins">Admin Accounts</TabsTrigger>
+          <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
         </TabsList>
         <TabsContent value="integrations">
           <Card>
@@ -293,10 +324,10 @@ export default function AdminSettingsPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <PlanList plans={plans} onEdit={(plan) => setIsFormOpen(true)} />
+                <PlanList plans={plans} onEdit={(plan) => setIsFormOpen(true)} onDelete={handleDeletePlan} />
               </CardContent>
             </Card>
-             <DialogContent className="sm:max-w-[600px]">
+             <DialogContent className="sm:max-w-[600px] overflow-y-auto max-h-[90vh]">
                 <DialogHeader>
                 <DialogTitle>Create/Edit Plan</DialogTitle>
                 <DialogDescription>
@@ -371,6 +402,26 @@ export default function AdminSettingsPage() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+        <TabsContent value="onboarding">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ModuleBuilder 
+                module={onboardingModule}
+                setModule={setOnboardingModule}
+              />
+              <div className="mt-8 lg:mt-0">
+                <h3 className="text-lg font-medium mb-4">Live Preview</h3>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Onboarding Form</CardTitle>
+                        <CardDescription>This is how the form will appear to new users.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <OnboardingForm module={onboardingModule} />
+                    </CardContent>
+                </Card>
+              </div>
+            </div>
         </TabsContent>
       </Tabs>
     </div>

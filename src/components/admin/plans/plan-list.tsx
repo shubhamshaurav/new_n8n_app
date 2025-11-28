@@ -18,14 +18,14 @@ import {
     DropdownMenuTrigger,
   } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
-import { useState } from 'react';
 
 interface PlanListProps {
   plans: Plan[];
   onEdit: (plan: Plan) => void;
+  onDelete: (planId: string) => void; // Added onDelete prop
 }
 
-export function PlanList({ plans, onEdit }: PlanListProps) {
+export function PlanList({ plans, onEdit, onDelete }: PlanListProps) {
   
   return (
     <div className="rounded-md border">
@@ -62,7 +62,12 @@ export function PlanList({ plans, onEdit }: PlanListProps) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => onEdit(plan)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">Delete</DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => onDelete(plan.id)} // Added onClick handler
+                          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                        >
+                          Delete
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

@@ -23,12 +23,16 @@ import {
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { AddUserForm } from './add-user-form'
+import type { User } from '@/lib/types'
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   filterColumn?: string
   filterPlaceholder?: string
+  onUserAdded: (user: User) => void
 }
 
 export function DataTable<TData, TValue>({
@@ -36,10 +40,12 @@ export function DataTable<TData, TValue>({
   data,
   filterColumn,
   filterPlaceholder,
+  onUserAdded,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [rowSelection, setRowSelection] = useState({})
+  const [isAddUserDialogOpen, setAddUserDialogOpen] = useState(false)
 
   const table = useReactTable({
     data,
@@ -60,18 +66,29 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
+      <div className="flex items-center justify-between py-4">
         {filterColumn && (
-            <div className="flex items-center py-4">
-                <Input
-                placeholder={filterPlaceholder || "Filter..."}
-                value={(table.getColumn(filterColumn)?.getFilterValue() as string) ?? ""}
-                onChange={(event) =>
-                    table.getColumn(filterColumn)?.setFilterValue(event.target.value)
-                }
-                className="max-w-sm"
-                />
-            </div>
+          <Input
+            placeholder={filterPlaceholder || "Filter..."}
+            value={(table.getColumn(filterColumn)?.getFilterValue() as string) ?? ""}
+            onChange={(event) =>
+              table.getColumn(filterColumn)?.setFilterValue(event.target.value)
+            }
+            className="max-w-sm"
+          />
         )}
+        <Dialog open={isAddUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>Add User</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New User</DialogTitle>
+            </DialogHeader>
+            <AddUserForm onUserAdded={onUserAdded} onDialogClose={() => setAddUserDialogOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      </div>
       <div className="rounded-md border">
         <Table>
           <TableHeader>

@@ -42,7 +42,6 @@ export function Header() {
   const generateBreadcrumbs = () => {
     const segments = pathname.split('/').filter(Boolean);
     
-    // Find module name if on a module page
     let moduleName = '';
     if (segments.length > 0 && segments[0] === 'dashboard' && segments[1] === 'module' && segments[2]) {
         const module = mockModules.find(m => m.id === segments[2]);
@@ -67,12 +66,11 @@ export function Header() {
             let name = segment.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
             
             if (segment === 'module' && moduleName) {
-              return null; // Don't show the 'module' segment itself
+              return null;
             }
             if (segments[index-1] === 'module' && moduleName) {
-              name = moduleName; // Replace ID with module name
+              name = moduleName;
             }
-            // Don't create a link for the ID part of the URL
             if (segments[index-1] === 'module' && !isLast) {
               return null;
             }
@@ -99,7 +97,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
       <Sheet>
         <SheetTrigger asChild>
           <Button size="icon" variant="outline" className="sm:hidden">
@@ -119,6 +117,10 @@ export function Header() {
             <Link href="/dashboard" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
               {getIcon('Home')}
               Dashboard
+            </Link>
+            <Link href="/blog" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
+              {getIcon('BookText')}
+              Blog
             </Link>
             {mockModules.map((mod) => (
               <Link key={mod.id} href={`/dashboard/module/${mod.id}`} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
@@ -161,8 +163,13 @@ export function Header() {
             <Link href="/account">Profile & Subscription</Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/admin/settings">Settings</Link>
+            <Link href="/settings/onboarding">Edit Onboarding</Link>
           </DropdownMenuItem>
+          {user?.role === 'admin' && (
+            <DropdownMenuItem asChild>
+              <Link href="/admin/settings">Settings</Link>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={logout}>Logout</DropdownMenuItem>
         </DropdownMenuContent>

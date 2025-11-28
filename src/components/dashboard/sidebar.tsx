@@ -13,12 +13,13 @@ import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { mockModules } from '@/lib/mock-data';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
 
-  const sortedModules = mockModules.sort((a, b) => a.order - b.order);
+  const sidebarModules = mockModules.sort((a, b) => a.order - b.order);
 
   const isAdmin = user?.role === 'admin';
 
@@ -45,6 +46,7 @@ export function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
       <TooltipProvider>
+        {/* Top section: Logo and Home */}
         <nav className="flex flex-col items-center gap-4 px-2 py-4">
           <Link
             href="/dashboard"
@@ -70,55 +72,78 @@ export function Sidebar() {
             </TooltipTrigger>
             <TooltipContent side="right">Dashboard</TooltipContent>
           </Tooltip>
-          {sortedModules.map((mod) => (
-            <Tooltip key={mod.id}>
-              <TooltipTrigger asChild>
-                <Link
-                  href={`/dashboard/module/${mod.id}`}
-                  className={cn(
-                    'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
-                    isActive(`/dashboard/module/${mod.id}`)
-                      ? 'bg-accent text-accent-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {getIcon(mod.icon)}
-                  <span className="sr-only">{mod.name}</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">{mod.name}</TooltipContent>
-            </Tooltip>
-          ))}
         </nav>
+
+        {/* Middle section: Scrollable modules */}
+        <ScrollArea className="flex-grow">
+          <nav className="flex flex-col items-center gap-4 px-2 py-4">
+            {sidebarModules.map((mod) => (
+              <Tooltip key={mod.id}>
+                <TooltipTrigger asChild>
+                  <Link
+                    href={`/dashboard/module/${mod.id}`}
+                    className={cn(
+                      'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
+                      isActive(`/dashboard/module/${mod.id}`)
+                        ? 'bg-accent text-accent-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {getIcon(mod.icon)}
+                    <span className="sr-only">{mod.name}</span>
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="right">{mod.name}</TooltipContent>
+              </Tooltip>
+            ))}
+            
+            {isAdmin && (
+              <>
+                <Separator className="my-2" />
+                  {adminNavItems.map((item) => (
+                    <Tooltip key={item.href}>
+                      <TooltipTrigger asChild>
+                        <Link
+                          href={item.href}
+                          className={cn(
+                            'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
+                            isActive(item.href)
+                              ? 'bg-accent text-accent-foreground'
+                              : 'text-muted-foreground hover:text-foreground'
+                          )}
+                        >
+                          {getIcon(item.icon as keyof typeof LucideIcons)}
+                          <span className="sr-only">{item.label}</span>
+                        </Link>
+                      </TooltipTrigger>
+                      <TooltipContent side="right">{item.label}</TooltipContent>
+                    </Tooltip>
+                  ))}
+              </>
+            )}
+          </nav>
+        </ScrollArea>
+        
+        {/* Bottom section: Account */}
         <nav className="mt-auto flex flex-col items-center gap-4 px-2 py-4">
-            {/* This space is reserved for items at the bottom of the sidebar */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                href="/account"
+                className={cn(
+                  'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
+                  isActive('/account')
+                    ? 'bg-accent text-accent-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {getIcon('User')}
+                <span className="sr-only">Account</span>
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="right">Account</TooltipContent>
+          </Tooltip>
         </nav>
-        {isAdmin && (
-          <>
-            <Separator className="my-2" />
-            <nav className="flex flex-col items-center gap-4 px-2 py-4">
-              {adminNavItems.map((item) => (
-                <Tooltip key={item.href}>
-                  <TooltipTrigger asChild>
-                    <Link
-                      href={item.href}
-                      className={cn(
-                        'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
-                        isActive(item.href)
-                          ? 'bg-accent text-accent-foreground'
-                          : 'text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      {getIcon(item.icon as keyof typeof LucideIcons)}
-                      <span className="sr-only">{item.label}</span>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">{item.label}</TooltipContent>
-                </Tooltip>
-              ))}
-            </nav>
-          </>
-        )}
       </TooltipProvider>
     </aside>
   );

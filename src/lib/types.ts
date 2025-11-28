@@ -20,7 +20,7 @@ export type Module = {
   id: string;
   name: string;
   icon: keyof typeof icons;
-  type: 'form' | 'display' | 'api' | 'html';
+  type: 'form' | 'display' | 'api' | 'html' | 'table' | 'onboarding';
   code: string; // For 'html' type
   n8nWebhookUrl?: string;
   inputSchema: string; // JSON string for form generation

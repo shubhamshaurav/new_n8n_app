@@ -26,6 +26,10 @@ export default function UserManagementPage() {
     setUsers(currentUsers => currentUsers.filter(u => u.id !== userId));
   }
 
+  const handleUserAdded = (newUser: User) => {
+    setUsers(currentUsers => [newUser, ...currentUsers]);
+  }
+
   const columns: ColumnDef<User>[] = useMemo(() => {
     const actionColumn: ColumnDef<User> = {
       id: 'actions',
@@ -38,7 +42,6 @@ export default function UserManagementPage() {
       ),
     };
     
-    // Replace the placeholder action column with the real one
     return initialColumns.map(col => col.id === 'actions' ? actionColumn : col);
   }, []);
 
@@ -56,6 +59,7 @@ export default function UserManagementPage() {
           data={users} 
           filterColumn="email"
           filterPlaceholder="Filter users by email..."
+          onUserAdded={handleUserAdded}
         />
       </CardContent>
     </Card>

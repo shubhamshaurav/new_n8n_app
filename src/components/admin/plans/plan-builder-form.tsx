@@ -26,6 +26,7 @@ const planSchema = z.object({
   description: z.string().min(10, { message: 'Description must be at least 10 characters.'}),
   price: z.string().min(1, { message: 'Price is required.' }),
   pricePeriod: z.string().optional(),
+  trialDays: z.coerce.number().min(0).optional(),
   features: z.array(z.object({ value: z.string().min(1, { message: 'Feature cannot be empty.'}) })).min(1),
   popular: z.boolean().default(false),
 });
@@ -48,6 +49,7 @@ export function PlanBuilderForm({ plan, onSave }: PlanBuilderFormProps) {
       description: plan?.description || '',
       price: plan?.price || '',
       pricePeriod: plan?.pricePeriod || '',
+      trialDays: plan?.trialDays || 0,
       features: plan?.features.map(f => ({ value: f })) || [{ value: '' }],
       popular: plan?.popular || false,
     },
@@ -110,6 +112,20 @@ export function PlanBuilderForm({ plan, onSave }: PlanBuilderFormProps) {
                 <FormControl>
                     <Input placeholder="/month" {...field} />
                 </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+             <FormField
+            control={form.control}
+            name="trialDays"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Trial Days</FormLabel>
+                <FormControl>
+                    <Input type="number" placeholder="0" {...field} />
+                </FormControl>
+                <FormDescription>Number of free trial days for this plan.</FormDescription>
                 <FormMessage />
                 </FormItem>
             )}

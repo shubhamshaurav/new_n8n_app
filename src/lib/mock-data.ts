@@ -95,6 +95,23 @@ export const mockUsers: User[] = [
 
 export const mockModules: Module[] = [
   {
+    id: 'onboarding',
+    name: 'Onboarding',
+    icon: 'ClipboardEdit',
+    type: 'onboarding',
+    code: '',
+    n8nWebhookUrl: 'https://n8n.example.com/webhook/onboarding',
+    inputSchema: JSON.stringify([
+      { "name": "fullName", "label": "Full Name", "type": "string" },
+      { "name": "phone", "label": "Phone Number", "type": "string" },
+      { "name": "companyName", "label": "Company Name", "type": "string" },
+      { "name": "companyWebsite", "label": "Company Website", "type": "string" }
+    ]),
+    outputSchema: '{}',
+    createdAt: '2023-01-15T09:00:00Z',
+    order: -1, // Ensures it appears first if ever listed
+  },
+  {
     id: 'mod_1',
     name: 'User Lookup',
     icon: 'Search',
@@ -156,6 +173,25 @@ export const mockModules: Module[] = [
     outputSchema: '{}',
     createdAt: '2023-02-05T09:30:00Z',
     order: 0,
+  },
+  {
+    id: 'mod_5',
+    name: 'User Data Table',
+    icon: 'Table',
+    type: 'table',
+    code: '',
+    n8nWebhookUrl: 'https://n8n.example.com/webhook/user-data',
+    inputSchema: JSON.stringify({
+      status: { type: 'select', label: 'User Status', options: ['all', 'active', 'suspended'] },
+    }),
+    outputSchema: JSON.stringify({
+      id: { type: 'text', label: 'User ID' },
+      fullName: { type: 'text', label: 'Full Name' },
+      email: { type: 'email', label: 'Email' },
+      status: { type: 'badge', label: 'Status' },
+    }),
+    createdAt: '2023-03-10T14:00:00Z',
+    order: 4,
   },
 ];
 
